@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.settle.bbase01.mapper.CustomerMapper">
+<select id="findCustomers" parameterType="map" resultType="com.settle.bbase01.dto.CustomerDto">
+        SELECT
+            c.customer_id, c.name, c.email, c.gender, c.age, c.join_date, c.leave_date,
+            c.job_code, j.job_name
+        FROM
+            SECURITIES_CUSTOMER c
+        LEFT JOIN
+            JOB_CODE j ON c.job_code = j.job_code
+        <where>
+            <if test="name!=null and name !=''">
+                AND c.name LIKE CONCAT('%',#{name},'%')
+            </if>
+            <if test="gender!=null and gender!=''">
+                AND c.gender=#{gender}
+            </if>
+            <if test="jobCode!=null and jobCode!=''">
+                AND c.job_code=#{jobCode}
+            </if>
+            <if test="joinDate!=null">
+            AND c.join_date=#{joinDate}
+            </if>
+        </where>
+        ORDER BY c.join_date DESC
+        LIMIT #{limit} OFFSET #{offset}
+</select>
+<select id="countCustomers" parameterType="map" resultType="int">
+SELECT count(*)
+FROM
+SECURITIES_CUSTOMER c
+<where>
+    <if test="name!=null and name!=''">
+        AND c.name LIKE CONCAT('%',#{name},'%')
+    </if>
+    <if test="gender!=null and gender!=''">
+        AND c.gender=#{gender}
+    </if>
+    <if test="jobCode!=null and jobCode!=''">
+        AND c.job_code=#{jobCode}
+    </if>
+    <if test="joinDate!=null">
+        AND c.join_date=#{joinDate}
+    </if>
+</where>
+</select>
+<insert id="insertCustomer"
+parameterType="com.settle.bbase01.vo.CustomerVO">
+INSERT INTO SECURITIES_CUSTOMER
+(customer_id,name,email,gender,age,join_date,leave_date,job_code)
+VALUES
+(#{customerId},#{name},#{email},#{gender},#{age},#{joinDate},#{leaveDate},#{jobCode})
+</insert>
+<update id="updateCustomer"
+parameterType="com.settle.bbase01.vo.CustomerVO">
+UPDATE SECURITIES_CUSTOMER
+SET
+name=#{name},
+email=#{email},
+gender=#{gender},
+age=#{age},
+join_date=#{joinDate},
+leave_date=#{leaveDate},
+job_code=#{jobCode}
+WHERE
+customer_id=#{customerId}
+</update>
+<delete id="deleteCustomer" parameterType="string">
+DELETE FROM SECURITIES_CUSTOMER WHERE customer_id=#{customerId}
+</delete>
+</mapper>

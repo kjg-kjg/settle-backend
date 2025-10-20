@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?> 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd"> 
+<mapper namespace="com.settle.bbase01.mapper.JobMapper">
+
+<select id="findJobs" parameterType="map" resultType="com.settle.bbase01.vo.JobVO">
+SELECT job_code, job_name, remarks
+FROM JOB_CODE
+<where>
+<if test="jobName != null and jobName != ''">
+AND job_name LIKE CONCAT('%',#{jobName},'%')
+</if>
+</where>
+ORDERBYjob_code
+LIMIT#{limit}OFFSET#{offset}
+</select>
+
+<select id="countJobs" parameterType="map" resultType="int">
+SELECT  COUNT(*)
+FROM JOB_CODE
+<where>
+<if test="jobName != null and jobName != ''">
+AND job_name LIKE CONCAT('%',#{jobName},'%')
+</if>
+</where>
+</select>
+
+<select id="findAllJobs" resultType="com.settle.bbase01.vo.JobVO">
+SELECT job_code, job_name FROM JOB_CODE ORDER BY job_code
+</select>
+
+<select id="findByJobCode" parameterType="string"
+resultType="com.settle.bbase01.vo.JobVO">
+SELECT job_code, job_name, remarks FROM JOB_CODE WHERE job_code = #{jobCode}
+</select>
+
+<insert id="insertJob" parameterType="com.settle.bbase01.vo.JobVO">
+INSERT INTO JOB_CODE (job_code, job_name, remarks)
+VALUES (#{jobCode}, #{jobName}, #{remarks})
+</insert>
+
+<update id="updateJob" parameterType="com.settle.bbase01.vo.JobVO">
+    UPDATE JOB_CODE SET job_name=#{jobName}, remarks=#{remarks} WHERE job_code=#{jobCode}
+</update>
+
+<delete id="deleteJob" parameterType="string">
+DELETE FROM JOB_CODE WHERE job_code=#{jobCode}
+</delete>
+</mapper>
